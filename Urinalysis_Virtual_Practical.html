@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPHY210 — Urinalysis Virtual Practical | UKZN School of Health Sciences</title>
+<style>
+  :root {
+    --ukzn-blue: #003875;
+    --ukzn-gold: #C8A951;
+    --ukzn-red: #B71C1C;
+    --paper: #FBF8F3;
+    --ink: #1A1A1A;
+    --muted: #5C5C5C;
+    --soft: #E8E2D5;
+    --normal: #2E7D32;
+    --abnormal: #C62828;
+    --warning: #E65100;
+    --shadow-soft: 0 2px 12px rgba(0,56,117,0.08);
+    --shadow-strong: 0 8px 32px rgba(0,56,117,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Georgia', 'Cambria', serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  header.banner {
+    background: linear-gradient(135deg, var(--ukzn-blue) 0%, #00264a 100%);
+    color: white;
+    padding: 28px 24px 24px;
+    border-bottom: 6px solid var(--ukzn-gold);
+    text-align: center;
+  }
+  header.banner .crest {
+    display: inline-block;
+    background: var(--ukzn-gold);
+    color: var(--ukzn-blue);
+    font-family: 'Georgia', serif;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+  header.banner h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  header.banner .subtitle {
+    font-size: 15px;
+    color: var(--ukzn-gold);
+    font-style: italic;
+  }
+  header.banner .meta {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 8px;
+  }
+  nav.tabs {
+    background: white;
+    border-bottom: 2px solid var(--soft);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-soft);
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav.tabs .tab-row {
+    display: inline-flex;
+    min-width: 100%;
+  }
+  nav.tabs button {
+    flex: 1 1 auto;
+    min-width: 130px;
+    padding: 14px 18px;
+    background: transparent;
+    border: none;
+    border-bottom: 4px solid transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  nav.tabs button:hover {
+    background: var(--soft);
+    color: var(--ukzn-blue);
+  }
+  nav.tabs button.active {
+    color: var(--ukzn-blue);
+    border-bottom-color: var(--ukzn-gold);
+    background: var(--paper);
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .panel {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+  .panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  h2.section-title {
+    font-size: 28px;
+    color: var(--ukzn-blue);
+    margin-bottom: 8px;
+    border-left: 6px solid var(--ukzn-gold);
+    padding-left: 14px;
+  }
+  .section-lead {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    padding-left: 20px;
+    font-style: italic;
+  }
+  h3 {
+    color: var(--ukzn-blue);
+    font-size: 20px;
+    margin: 24px 0 10px;
+  }
+  h4 {
+    color: var(--ukzn-blue);
+    font-size: 16px;
+    margin: 18px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  p { margin-bottom: 12px; }
+  ul, ol { padding-left: 24px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; }
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-soft);
+    border-left: 4px solid var(--ukzn-blue);
+  }
+  .card.gold { border-left-color: var(--ukzn-gold); }
+  .card.warning {
+    border-left-color: var(--warning);
+    background: #FFF8E1;
+  }
+  .card.normal { border-left-color: var(--normal); background: #F1F8E9; }
+  .card.alert { border-left-color: var(--abnormal); background: #FFEBEE; }
+  .simulator {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow-strong);
+    border: 1px solid var(--soft);
+  }
+  .case-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .case-btn {
+    padding: 12px 10px;
+    background: white;
+    border: 2px solid var(--ukzn-blue);
+    color: var(--ukzn-blue);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .case-btn:hover { background: #E3F2FD; }
+  .case-btn.selected {
+    background: var(--ukzn-blue);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0,56,117,0.3);
+  }
+  .case-info {
+    background: #F5F1E8;
+    border-left: 5px solid var(--ukzn-gold);
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    min-height: 80px;
+  }
+  .case-info .case-title {
+    color: var(--ukzn-blue);
+    font-weight: bold;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .case-info .case-history {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .strip-container {
+    background: linear-gradient(180deg, #F8F8F8 0%, #ECECEC 100%);
+    padding: 28px 20px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    border: 1px solid #DDD;
+  }
+  .strip-stick {
+    background: white;
+    border: 1px solid #CCC;
+    border-radius: 6px;
+    padding: 16px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .pad-strip {
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    position: relative;
+    transition: background-color 0.4s ease;
+    cursor: pointer;
+  }
+  .pad-strip:hover { transform: scale(1.08); }
+  .pad-strip .pad-label-tiny {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .strip-label {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 30px;
+    font-style: italic;
+  }
+  table.results {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    box-shadow: var(--shadow-soft);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  table.results th {
+    background: var(--ukzn-blue);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  table.results td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--soft);
+  }
+  table.results tr:last-child td { border-bottom: none; }
+  table.results tr:nth-child(even) td { background: #FAFAFA; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .badge.normal { background: #C8E6C9; color: #1B5E20; }
+  .badge.abnormal { background: #FFCDD2; color: #B71C1C; }
+  .badge.trace { background: #FFE0B2; color: #E65100; }
+  .interpretation {
+    background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%);
+    border-left: 5px solid var(--ukzn-gold);
+    padding: 20px 24px;
+    border-radius: 6px;
+    margin-top: 20px;
+    display: none;
+  }
+  .interpretation.visible { display: block; }
+  .interpretation h4 {
+    margin-top: 0;
+    color: var(--ukzn-blue);
+  }
+  .interpretation .diagnosis {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--ukzn-red);
+    margin: 10px 0;
+  }
+  .reveal-btn {
+    background: var(--ukzn-gold);
+    color: var(--ukzn-blue);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .reveal-btn:hover {
+    background: #B89441;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(200,169,81,0.4);
+  }
+  .reveal-btn:disabled {
+    background: #CCC;
+    color: #888;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .quiz-question {
+    background: white;
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+  }
+  .q-num {
+    color: var(--ukzn-gold);
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 17px;
+    margin: 8px 0 16px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    padding: 12px 16px;
+    background: #F5F1E8;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: left;
+    line-height: 1.45;
+  }
+  .option:hover {
+    background: #EBE3D0;
+    border-color: var(--ukzn-gold);
+  }
+  .option.correct {
+    background: #C8E6C9;
+    border-color: var(--normal);
+    color: #1B5E20;
+    font-weight: bold;
+  }
+  .option.wrong {
+    background: #FFCDD2;
+    border-color: var(--abnormal);
+    color: #B71C1C;
+  }
+  .option:disabled { cursor: not-allowed; }
+  .feedback {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.right {
+    background: #E8F5E9;
+    border-left: 4px solid var(--normal);
+    color: #1B5E20;
+  }
+  .feedback.wrong-fb {
+    background: #FFEBEE;
+    border-left: 4px solid var(--abnormal);
+    color: #B71C1C;
+  }
+  .next-btn {
+    background: var(--ukzn-blue);
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .next-btn:hover { background: #00264a; }
+  .quiz-progress {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .quiz-final {
+    background: white;
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: var(--shadow-strong);
+  }
+  .quiz-final h3 {
+    color: var(--ukzn-blue);
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  .quiz-final .score {
+    font-size: 48px;
+    color: var(--ukzn-gold);
+    font-weight: bold;
+    margin: 16px 0;
+  }
+  footer {
+    background: var(--ukzn-blue);
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    padding: 22px;
+    font-size: 13px;
+    border-top: 4px solid var(--ukzn-gold);
+  }
+  footer .gold { color: var(--ukzn-gold); }
+  table.integration {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  table.integration th {
+    background: #F5F1E8;
+    color: var(--ukzn-blue);
+    padding: 10px;
+    text-align: left;
+    border-bottom: 2px solid var(--ukzn-gold);
+  }
+  table.integration td {
+    padding: 10px;
+    border-bottom: 1px solid var(--soft);
+    vertical-align: top;
+  }
+  @media (max-width: 700px) {
+    body { font-size: 16px; }
+    header.banner h1 { font-size: 22px; }
+    main { padding: 22px 14px 60px; }
+    .card { padding: 16px 18px; }
+    .pad-strip { width: 44px; height: 44px; }
+    nav.tabs button { font-size: 13px; padding: 12px 14px; min-width: 110px; }
+    h2.section-title { font-size: 22px; }
+    .case-selector { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="crest">UKZN · SCHOOL OF HEALTH SCIENCES</div>
+  <h1>Urinalysis Virtual Practical</h1>
+  <div class="subtitle">An integrative endocrine &amp; renal physiology investigation</div>
+  <div class="meta">HPHY210 — Human Physiology II | Mission® Reagent Strip-based Practical</div>
+</header>
+
+<nav class="tabs">
+  <div class="tab-row">
+    <button class="tab-btn active" data-tab="intro">1 · Introduction</button>
+    <button class="tab-btn" data-tab="principles">2 · Principles</button>
+    <button class="tab-btn" data-tab="parameters">3 · Reagent Pads</button>
+    <button class="tab-btn" data-tab="procedure">4 · Procedure</button>
+    <button class="tab-btn" data-tab="simulator">5 · Virtual Simulator</button>
+    <button class="tab-btn" data-tab="integration">6 · Endocrine &amp; Renal Links</button>
+    <button class="tab-btn" data-tab="quiz">7 · Self-check Quiz</button>
+  </div>
+</nav>
+
+<main>
+
+<section class="panel active" id="intro">
+  <h2 class="section-title">Introduction</h2>
+  <p class="section-lead">Why urinalysis still matters in clinical physiology.</p>
+
+  <div class="card">
+    <h3>What is urinalysis?</h3>
+    <p>Urinalysis is the qualitative and semi-quantitative analysis of urine for chemical, cellular, and physical properties. Despite being one of the oldest diagnostic procedures, it remains a cornerstone of modern clinical practice because urine composition reflects a remarkable range of physiological and pathological processes.</p>
+    <p>Urine undergoes many changes during states of disease or body dysfunction before blood composition is altered to a significant extent. This makes urinalysis a useful indicator of health and disease, and a routine screening tool in general physical examinations as well as in the diagnosis and monitoring of metabolic and systemic diseases that affect kidney function, endocrine disorders, and disorders of the urinary tract.</p>
+  </div>
+
+  <div class="card gold">
+    <h3>Why this matters for HPHY210</h3>
+    <p>Urinalysis sits at the intersection of two systems you are studying:</p>
+    <ul>
+      <li><strong>Renal physiology</strong> — glomerular filtration, tubular reabsorption, secretion, and concentration are all reflected in what appears in (or is absent from) the final urine.</li>
+      <li><strong>Endocrine physiology</strong> — antidiuretic hormone (ADH), aldosterone, insulin, and parathyroid hormone all regulate substances that show up on a reagent strip.</li>
+    </ul>
+    <p>By the end of this practical, you will be able to take a single dipstick result and reason backwards to a likely physiological or endocrine cause.</p>
+  </div>
+
+  <div class="card">
+    <h3>Learning objectives</h3>
+    <p>After completing this practical, you should be able to:</p>
+    <ol>
+      <li>State the chemical principle of detection for each of the ten reagent pads on a Mission® urinalysis strip.</li>
+      <li>List the normal range and expected value for each parameter in healthy adult urine.</li>
+      <li>Perform the dipstick procedure correctly, including timing of pad reading.</li>
+      <li>Identify common pre-analytical errors that produce false-positive or false-negative results.</li>
+      <li>Interpret abnormal urinalysis findings in the context of renal and endocrine pathophysiology.</li>
+      <li>Link specific urinalysis abnormalities to pituitary, adrenal, parathyroid, and pancreatic endocrine dysfunction.</li>
+    </ol>
+  </div>
+
+  <div class="card warning">
+    <h4>⚠ Specimen and safety reminders</h4>
+    <ul>
+      <li>Treat all urine specimens as <strong>potentially infectious</strong>. Wear gloves at all times.</li>
+      <li>Use a fresh, mid-stream specimen collected in a clean, dry container.</li>
+      <li>Test within one hour of collection, or refrigerate immediately and return to room temperature before testing.</li>
+      <li>Do not centrifuge the specimen, and avoid prolonged storage of unpreserved urine — it causes alkalinisation and microbial overgrowth that distort results.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="principles">
+  <h2 class="section-title">Principles of Reagent Strip Testing</h2>
+  <p class="section-lead">How a small piece of paper reads body chemistry.</p>
+
+  <div class="card">
+    <h3>The reagent strip platform</h3>
+    <p>A Mission® urinalysis strip is a firm plastic backing onto which several distinct reagent pads are affixed. Each pad contains a unique combination of dried chemicals — buffers, indicators, and enzymes — that produce a colour reaction when wetted by an analyte present in urine. The intensity of the colour change at a defined reading time is compared to a reference colour chart to give a semi-quantitative result.</p>
+    <p>This approach allows simultaneous detection of up to ten analytes — ascorbic acid, glucose, bilirubin, ketone, specific gravity, blood, pH, protein, urobilinogen, nitrite, and leukocytes — within roughly two minutes.</p>
+  </div>
+
+  <div class="card gold">
+    <h3>Three reaction principles you should know</h3>
+
+    <h4>1 · Enzymatic colour reactions</h4>
+    <p>Used for <strong>glucose</strong>, <strong>blood</strong>, and <strong>leukocytes</strong>. An enzyme on the pad (e.g. glucose oxidase, peroxidase, leukocyte esterase) catalyses a reaction that produces a coloured product or activates a chromogen. These reactions are highly specific to the target analyte.</p>
+
+    <h4>2 · Chemical colour reactions</h4>
+    <p>Used for <strong>bilirubin</strong>, <strong>ketones</strong>, <strong>nitrite</strong>, and <strong>urobilinogen</strong>. The analyte reacts directly with a chemical reagent (e.g. a diazonium salt or sodium nitroprusside) to form a coloured compound.</p>
+
+    <h4>3 · Indicator dye / pH-dependent reactions</h4>
+    <p>Used for <strong>pH</strong>, <strong>protein</strong>, and <strong>specific gravity</strong>. A pH-sensitive dye changes colour according to the chemical environment created by the analyte. The protein pad uses the &quot;protein error of indicators&quot; — proteins (especially albumin) bind the indicator and shift its colour at a constant pH.</p>
+  </div>
+
+  <div class="card">
+    <h3>Strengths and limitations</h3>
+    <p><strong>Strengths:</strong> rapid, inexpensive, no instrumentation required, suitable for point-of-care, screens many parameters at once.</p>
+    <p><strong>Limitations:</strong> semi-quantitative only (colour blocks represent ranges, not exact values), subject to interference (e.g. high ascorbic acid suppresses glucose, blood, bilirubin, and nitrite reactions), affected by specimen handling, and dependent on the reader&apos;s visual perception and lighting. Significant abnormal results should always be confirmed by quantitative laboratory methods.</p>
+  </div>
+</section>
+
+<section class="panel" id="parameters">
+  <h2 class="section-title">The Ten Reagent Pads</h2>
+  <p class="section-lead">What each pad measures, the chemistry behind it, and the normal range.</p>
+
+  <table class="results">
+    <thead>
+      <tr>
+        <th>Parameter</th>
+        <th>Read time</th>
+        <th>Normal range</th>
+        <th>Detection chemistry</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Ascorbic acid</strong> (vitamin C)</td><td>30 s</td><td>&lt; 5 mg/dL (normally negative)</td><td>Decolourisation of Tillmann&apos;s reagent (blue→orange)</td></tr>
+      <tr><td><strong>Glucose</strong></td><td>30 s</td><td>Negative (&lt; 50 mg/dL)</td><td>Glucose oxidase → peroxidase → chromogen oxidation</td></tr>
+      <tr><td><strong>Bilirubin</strong></td><td>30 s</td><td>Negative</td><td>Diazo coupling: bilirubin + diazonium salt → coloured azo dye</td></tr>
+      <tr><td><strong>Ketone</strong> (acetoacetate)</td><td>40 s</td><td>Negative (&lt; 5 mg/dL)</td><td>Sodium nitroprusside reaction (Legal&apos;s test)</td></tr>
+      <tr><td><strong>Specific gravity</strong></td><td>45 s</td><td>1.003 – 1.035</td><td>Polyelectrolyte pKa shift → bromothymol blue colour change</td></tr>
+      <tr><td><strong>Blood</strong> (Hb / RBC)</td><td>60 s</td><td>Negative</td><td>Pseudoperoxidase activity of haemoglobin oxidises chromogen</td></tr>
+      <tr><td><strong>pH</strong></td><td>60 s</td><td>4.5 – 8.0 (avg 6.0)</td><td>Double indicator system (methyl red + bromothymol blue)</td></tr>
+      <tr><td><strong>Protein</strong></td><td>60 s</td><td>Negative or trace</td><td>&quot;Protein error of indicators&quot; — albumin binds dye, shifts colour</td></tr>
+      <tr><td><strong>Urobilinogen</strong></td><td>60 s</td><td>0.2 – 1.0 mg/dL</td><td>Modified Ehrlich reaction with p-diethylaminobenzaldehyde</td></tr>
+      <tr><td><strong>Nitrite</strong></td><td>60 s</td><td>Negative</td><td>Gram-negative bacteria reduce nitrate → nitrite → diazo coupling</td></tr>
+      <tr><td><strong>Leukocytes</strong></td><td>120 s</td><td>Negative</td><td>Leukocyte esterase cleaves derivatised pyrazole ester → azo dye</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card warning">
+    <h4>⚠ A critical note on timing</h4>
+    <p>Each pad has a specific reading time because the underlying chemical reactions reach optimum colour intensity at different points. Reading too early gives a falsely low result; reading too late allows colours to drift, oxidise, or bleed between pads. Results may be read up to 2 minutes after the specified times — beyond that, do not interpret.</p>
+  </div>
+
+  <div class="card">
+    <h3>What does &quot;semi-quantitative&quot; mean?</h3>
+    <p>Reagent strips report results as colour blocks corresponding to <strong>ranges</strong> of analyte concentration (e.g. negative, trace, 1+, 2+, 3+, 4+ for protein) rather than precise numbers. This is sufficient for screening but not for diagnosis. Any clinically significant abnormality identified on dipstick should be confirmed by a quantitative laboratory method — for example, a 24-hour urine protein collection if proteinuria is detected.</p>
+  </div>
+</section>
+
+<section class="panel" id="procedure">
+  <h2 class="section-title">Procedure</h2>
+  <p class="section-lead">How to perform the test correctly.</p>
+
+  <div class="card">
+    <h3>Materials</h3>
+    <ul>
+      <li>Mission® urinalysis reagent strips (in original sealed container)</li>
+      <li>Fresh, mid-stream urine specimen in a clean, dry container</li>
+      <li>Timer (or stopwatch)</li>
+      <li>Disposable gloves</li>
+      <li>Absorbent paper towel</li>
+      <li>Colour comparison chart (printed on the strip canister label)</li>
+    </ul>
+  </div>
+
+  <div class="card gold">
+    <h3>Step-by-step procedure</h3>
+    <ol>
+      <li><strong>Allow strip and urine to reach room temperature</strong> (15–30 °C) before testing.</li>
+      <li><strong>Remove a strip from the canister</strong> and immediately reseal it tightly. Do not touch the reagent pads with your fingers.</li>
+      <li><strong>Inspect the strip</strong> for any discoloured pads. Discard if any pad has changed colour before testing.</li>
+      <li><strong>Briefly immerse all reagent pads</strong> in the fresh, well-mixed urine for no more than 1–2 seconds.</li>
+      <li><strong>Draw the edge of the strip against the rim of the urine container</strong> to remove excess urine.</li>
+      <li><strong>Hold the strip horizontally</strong> and blot the long edge against absorbent paper to prevent chemicals running between pads (and to avoid soiling your hands).</li>
+      <li><strong>Compare each reagent pad</strong> to the corresponding colour block on the canister label at the times specified for each pad. Hold the strip close to the colour chart and read carefully under good lighting.</li>
+      <li><strong>Record results</strong> immediately on the worksheet.</li>
+      <li><strong>Discard the used strip</strong> in a biohazard container.</li>
+    </ol>
+  </div>
+
+  <div class="card alert">
+    <h4>Common pre-analytical errors to avoid</h4>
+    <ul>
+      <li><strong>Excess urine on the strip</strong> — &quot;runover&quot; between pads makes the acid pH buffer of the protein pad run onto other pads, falsely lowering pH readings.</li>
+      <li><strong>Prolonged immersion</strong> — leaches reagents from the pads, giving falsely low results across the board.</li>
+      <li><strong>Reading at the wrong time</strong> — reading too early underestimates; too late overestimates due to drift.</li>
+      <li><strong>Contamination by skin cleansers</strong> containing chlorhexidine — produces false-positive protein results.</li>
+      <li><strong>High vitamin C intake</strong> — masks glucose, blood, bilirubin, and nitrite reactions (the ascorbic acid pad on the strip alerts you to this).</li>
+      <li><strong>Old or concentrated specimens</strong> — give falsely high specific gravity and may lyse cells.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="simulator">
+  <h2 class="section-title">Virtual Dipstick Simulator</h2>
+  <p class="section-lead">Select a clinical case, dip the virtual strip, and interpret.</p>
+
+  <div class="simulator">
+    <h3>Step 1 · Select a patient</h3>
+    <div class="case-selector" id="caseSelector"></div>
+
+    <div class="case-info" id="caseInfo">
+      <div class="case-title">Select a case to begin</div>
+      <div class="case-history">Click any patient above to see their clinical history. You will then dip the strip and observe the colour changes on each reagent pad in real time.</div>
+    </div>
+
+    <h3>Step 2 · Dip the strip</h3>
+    <div class="strip-container">
+      <div class="strip-stick" id="stripStick"></div>
+      <div class="strip-label">Hover over each pad after dipping to see what it represents</div>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="reveal-btn" id="dipBtn" disabled>Dip strip in urine</button>
+      <button class="reveal-btn" id="interpretBtn" style="display:none; background: var(--ukzn-blue); color: white;">Reveal interpretation</button>
+    </div>
+
+    <h3 style="margin-top:32px;">Step 3 · Results</h3>
+    <table class="results" id="resultsTable">
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Result</th>
+          <th>Reference</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody">
+        <tr><td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">Dip the strip to see results</td></tr>
+      </tbody>
+    </table>
+
+    <div class="interpretation" id="interpretation">
+      <h4>Clinical interpretation</h4>
+      <div class="diagnosis" id="diagnosis"></div>
+      <div id="interpretBody"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="integration">
+  <h2 class="section-title">Endocrine &amp; Renal Integration</h2>
+  <p class="section-lead">Linking dipstick findings back to the hormones and nephron segments you have studied.</p>
+
+  <div class="card gold">
+    <h3>Why these two systems are inseparable</h3>
+    <p>The kidney is both a target organ for several hormones (ADH, aldosterone, parathyroid hormone, atrial natriuretic peptide, angiotensin II) and an endocrine organ in its own right (it releases erythropoietin, calcitriol, and renin). Many endocrine disorders therefore present with characteristic urinalysis changes long before classic clinical features appear.</p>
+  </div>
+
+  <table class="integration">
+    <thead>
+      <tr>
+        <th style="width:18%;">Dipstick finding</th>
+        <th style="width:32%;">Mechanism</th>
+        <th style="width:50%;">Endocrine / renal link</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Glucosuria + high SG</strong></td>
+        <td>Plasma glucose exceeds the renal threshold (~10 mmol/L); excess glucose drags water osmotically into the tubule</td>
+        <td><strong>Diabetes mellitus</strong> — insulin deficiency (type 1) or resistance (type 2). Hyperglycaemia is also one of the factors that <em>inhibits</em> growth hormone secretion via somatostatin (HPHY210 endocrine module).</td>
+      </tr>
+      <tr>
+        <td><strong>Very low SG (1.001–1.005), polyuria, no glucosuria</strong></td>
+        <td>Collecting duct is impermeable to water; large volumes of dilute urine produced</td>
+        <td><strong>Diabetes insipidus</strong> — hyposecretion of ADH from the posterior pituitary (central DI) or renal insensitivity to ADH (nephrogenic DI). Contrast with the &quot;normal ADH&quot; situation shown in your endocrine slides where the collecting duct concentrates urine.</td>
+      </tr>
+      <tr>
+        <td><strong>Persistently alkaline pH (&gt; 7.5) + dilute urine</strong></td>
+        <td>Tubular dysfunction or mineralocorticoid excess driving H⁺ secretion</td>
+        <td><strong>Primary hyperaldosteronism (Conn&apos;s syndrome)</strong> — excess aldosterone increases Na⁺ reabsorption and H⁺/K⁺ excretion. Also seen in renal tubular acidosis type 1.</td>
+      </tr>
+      <tr>
+        <td><strong>Heavy proteinuria (3+ to 4+)</strong></td>
+        <td>Glomerular capillary wall damage allows albumin to cross the filtration barrier</td>
+        <td><strong>Nephrotic syndrome</strong>, diabetic nephropathy, hypertensive renal damage. Long-standing diabetes mellitus damages mesangial cells and glomerular basement membrane (link to mesangial cell explainer).</td>
+      </tr>
+      <tr>
+        <td><strong>Ketonuria + glucosuria</strong></td>
+        <td>Insulin deficiency drives lipolysis; fatty acids converted to ketone bodies (acetoacetate, β-hydroxybutyrate)</td>
+        <td><strong>Diabetic ketoacidosis (DKA)</strong> — life-threatening complication of type 1 diabetes. Counter-regulatory hormones (glucagon, cortisol, GH, adrenaline) amplify the metabolic decompensation.</td>
+      </tr>
+      <tr>
+        <td><strong>Bilirubin positive + dark urine</strong></td>
+        <td>Conjugated bilirubin in plasma exceeds the ability of liver to excrete; spills into urine</td>
+        <td><strong>Hepatobiliary disease</strong> (obstructive jaundice, hepatitis). Useful early indicator before clinical jaundice appears.</td>
+      </tr>
+      <tr>
+        <td><strong>Increased urobilinogen</strong></td>
+        <td>Increased haemoglobin breakdown or impaired hepatic re-excretion</td>
+        <td><strong>Haemolytic anaemia, hepatocellular disease</strong>. Erythropoietin-driven response to chronic haemolysis links back to the kidney&apos;s endocrine role.</td>
+      </tr>
+      <tr>
+        <td><strong>Nitrite positive + leukocytes positive</strong></td>
+        <td>Gram-negative bacteria reduce dietary nitrate to nitrite; leukocyte esterase from neutrophils indicates pyuria</td>
+        <td><strong>Urinary tract infection (UTI)</strong>. Recurrent UTIs in diabetic patients reflect glucose-rich urine providing a substrate for bacterial growth.</td>
+      </tr>
+      <tr>
+        <td><strong>Haematuria (blood positive) without leukocytes</strong></td>
+        <td>Bleeding from anywhere along the urinary tract — glomerular, tubular, or post-renal</td>
+        <td><strong>Glomerulonephritis, renal calculi, malignancy</strong>. Calcium-containing stones may reflect <em>hyperparathyroidism</em> (excess PTH → hypercalcaemia → hypercalciuria) — directly linking your parathyroid teaching to urinalysis.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <h3>Putting it together — the integrative habit</h3>
+    <p>When you see an abnormal dipstick, train yourself to ask three questions in sequence:</p>
+    <ol>
+      <li><strong>Where in the nephron is this generated?</strong> (Glomerulus? Proximal tubule? Loop? Distal tubule? Collecting duct?)</li>
+      <li><strong>Which hormone normally regulates this segment?</strong> (ADH for collecting duct water permeability; aldosterone for distal Na⁺/K⁺/H⁺; PTH for distal Ca²⁺; ANP opposing all of the above.)</li>
+      <li><strong>What endocrine disorders disturb that hormone?</strong> (Pituitary lesion? Adrenal adenoma? Parathyroid adenoma? Pancreatic β-cell destruction?)</li>
+    </ol>
+    <p>This three-step reasoning is exactly what is expected in your evaluation worksheet and tutorial answers.</p>
+  </div>
+</section>
+
+<section class="panel" id="quiz">
+  <h2 class="section-title">Self-Check Quiz</h2>
+  <p class="section-lead">Eight questions integrating dipstick chemistry with endocrine and renal physiology.</p>
+
+  <div class="quiz-progress" id="quizProgress">Question 1 of 8</div>
+  <div id="quizContainer"></div>
+</section>
+
+</main>
+
+<footer>
+  <div>HPHY210 — Human Physiology II · Urinalysis Virtual Practical</div>
+  <div class="gold">University of KwaZulu-Natal · School of Health Sciences</div>
+  <div style="margin-top:8px; font-size:11px; opacity:0.7;">Reference: Mission® Urinalysis Reagent Strip Package Insert · Ganong&apos;s Review of Medical Physiology · Betts et al. (OpenStax)</div>
+</footer>
+
+<script>
+const tabs = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t => t.addEventListener('click', () => {
+  const target = t.dataset.tab;
+  tabs.forEach(x => x.classList.remove('active'));
+  panels.forEach(p => p.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById(target).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+
+const padOrder = [
+  { key: 'asc', name: 'ASC',   full: 'Ascorbic acid', baseColor: '#7AB8C8' },
+  { key: 'glu', name: 'GLU',   full: 'Glucose',       baseColor: '#A8D5A8' },
+  { key: 'bil', name: 'BIL',   full: 'Bilirubin',     baseColor: '#F5E6D3' },
+  { key: 'ket', name: 'KET',   full: 'Ketone',        baseColor: '#F0DBC0' },
+  { key: 'sg',  name: 'SG',    full: 'Specific gravity', baseColor: '#7FA88A' },
+  { key: 'blo', name: 'BLO',   full: 'Blood',         baseColor: '#E8DC9B' },
+  { key: 'ph',  name: 'pH',    full: 'pH',            baseColor: '#D9C26A' },
+  { key: 'pro', name: 'PRO',   full: 'Protein',       baseColor: '#E6D466' },
+  { key: 'uro', name: 'URO',   full: 'Urobilinogen',  baseColor: '#F5C7A8' },
+  { key: 'nit', name: 'NIT',   full: 'Nitrite',       baseColor: '#F8E5E5' },
+  { key: 'leu', name: 'LEU',   full: 'Leukocytes',    baseColor: '#F5DCC8' }
+];
+
+const stripStick = document.getElementById('stripStick');
+padOrder.forEach(p => {
+  const div = document.createElement('div');
+  div.className = 'pad-strip';
+  div.style.background = p.baseColor;
+  div.id = `pad-${p.key}`;
+  div.title = p.full;
+  const lab = document.createElement('div');
+  lab.className = 'pad-label-tiny';
+  lab.textContent = p.name;
+  div.appendChild(lab);
+  stripStick.appendChild(div);
+});
+
+const cases = [
+  {
+    id: 'normal',
+    title: 'Patient A · Healthy control',
+    label: 'A — Healthy adult',
+    history: '21-year-old female student. Routine pre-employment screening. No symptoms, no medications, no significant past medical history. Mid-stream urine collected at 09:00.',
+    results: {
+      asc: { value: 'Negative', status: 'normal', color: '#7AB8C8' },
+      glu: { value: 'Negative', status: 'normal', color: '#A8D5A8' },
+      bil: { value: 'Negative', status: 'normal', color: '#F5E6D3' },
+      ket: { value: 'Negative', status: 'normal', color: '#F0DBC0' },
+      sg:  { value: '1.020',    status: 'normal', color: '#7FA88A' },
+      blo: { value: 'Negative', status: 'normal', color: '#E8DC9B' },
+      ph:  { value: '6.0',      status: 'normal', color: '#C9B85A' },
+      pro: { value: 'Negative', status: 'normal', color: '#E6D466' },
+      uro: { value: '0.2 mg/dL',status: 'normal', color: '#F5C7A8' },
+      nit: { value: 'Negative', status: 'normal', color: '#F8E5E5' },
+      leu: { value: 'Negative', status: 'normal', color: '#F5DCC8' }
+    },
+    diagnosis: 'Normal urinalysis',
+    interpretation: '<p>All eleven parameters fall within the expected reference range for a healthy adult.</p><p>This is what you should be able to recognise instantly so that abnormal results stand out against this baseline. Note in particular the specific gravity of 1.020 (mid-range concentration), pH of 6.0 (typical morning urine), and the absence of glucose, ketones, blood, protein, nitrite, and leukocytes.</p><p><strong>Endocrine link:</strong> An intact hypothalamic–pituitary–renal axis is producing appropriate ADH for the hydration state, aldosterone is regulating sodium and potassium normally, and insulin secretion is keeping plasma glucose well below the renal threshold.</p>'
+  },
+  {
+    id: 'dm',
+    title: 'Patient B · Newly diagnosed diabetes mellitus',
+    label: 'B — Polyuria + thirst',
+    history: '52-year-old male presenting with a 3-month history of polyuria, polydipsia, weight loss of 6 kg, and increasing fatigue. BMI 31. Random capillary glucose 18.4 mmol/L.',
+    results: {
+      asc: { value: 'Negative', status: 'normal',   color: '#7AB8C8' },
+      glu: { value: '4+ (≥1000 mg/dL)', status: 'abnormal', color: '#5D3A1F' },
+      bil: { value: 'Negative', status: 'normal',   color: '#F5E6D3' },
+      ket: { value: 'Trace',    status: 'trace',    color: '#D8A8A0' },
+      sg:  { value: '1.030',    status: 'abnormal', color: '#5A8970' },
+      blo: { value: 'Negative', status: 'normal',   color: '#E8DC9B' },
+      ph:  { value: '5.5',      status: 'normal',   color: '#D8B040' },
+      pro: { value: '1+',       status: 'abnormal', color: '#A8C840' },
+      uro: { value: '0.2 mg/dL',status: 'normal',   color: '#F5C7A8' },
+      nit: { value: 'Negative', status: 'normal',   color: '#F8E5E5' },
+      leu: { value: 'Negative', status: 'normal',   color: '#F5DCC8' }
+    },
+    diagnosis: 'Diabetes mellitus with early nephropathy',
+    interpretation: '<p>Heavy glucosuria together with a high specific gravity is the classic dipstick signature of <strong>uncontrolled diabetes mellitus</strong>. Plasma glucose has exceeded the renal threshold of approximately 10 mmol/L, so glucose appears in the urine and drags water with it osmotically — giving both the polyuria and the elevated SG.</p><p>The trace ketones suggest some lipolysis is already occurring (insulin is insufficient to suppress it). The 1+ proteinuria raises concern for early diabetic nephropathy, where mesangial cell expansion and glomerular basement membrane thickening allow albumin to leak through.</p><p><strong>Endocrine link:</strong> Type 2 diabetes mellitus reflects a combination of pancreatic β-cell dysfunction and insulin resistance. Hyperglycaemia itself is one of the factors that promotes <em>somatostatin</em> release and inhibits growth hormone (revisit your GH regulation diagram).</p>'
+  },
+  {
+    id: 'di',
+    title: 'Patient C · Suspected diabetes insipidus',
+    label: 'C — Polyuria, no glucose',
+    history: '34-year-old male reporting passing 7–8 litres of urine per day for two months following a head injury. Constantly thirsty, drinking large volumes of water. Random plasma glucose normal (5.2 mmol/L). Serum sodium 148 mmol/L.',
+    results: {
+      asc: { value: 'Negative', status: 'normal',   color: '#7AB8C8' },
+      glu: { value: 'Negative', status: 'normal',   color: '#A8D5A8' },
+      bil: { value: 'Negative', status: 'normal',   color: '#F5E6D3' },
+      ket: { value: 'Negative', status: 'normal',   color: '#F0DBC0' },
+      sg:  { value: '1.002',    status: 'abnormal', color: '#B8C8A0' },
+      blo: { value: 'Negative', status: 'normal',   color: '#E8DC9B' },
+      ph:  { value: '6.5',      status: 'normal',   color: '#B89E50' },
+      pro: { value: 'Negative', status: 'normal',   color: '#E6D466' },
+      uro: { value: '0.2 mg/dL',status: 'normal',   color: '#F5C7A8' },
+      nit: { value: 'Negative', status: 'normal',   color: '#F8E5E5' },
+      leu: { value: 'Negative', status: 'normal',   color: '#F5DCC8' }
+    },
+    diagnosis: 'Central diabetes insipidus',
+    interpretation: '<p>This is the textbook picture of <strong>diabetes insipidus (DI)</strong>: massive urine output of very dilute urine (SG 1.002 — close to that of pure water) <em>without</em> glucose. The kidney is unable to concentrate the filtrate because the collecting duct is impermeable to water.</p><p>The history of head injury followed by polyuria suggests <strong>central (cranial) DI</strong> — damage to hypothalamic neurosecretory cells or the hypothalamic–hypophyseal tract has reduced ADH secretion from the posterior pituitary. The hypernatraemia (Na⁺ 148) confirms inability to retain free water.</p><p><strong>Endocrine link:</strong> Compare this directly with your endocrine slide showing the contrast between &quot;normal ADH&quot; (small volume of concentrated urine, water reabsorbed in the collecting duct) and &quot;hyposecretion of ADH&quot; (large volume of dilute urine). Treatment is desmopressin, a synthetic ADH analogue.</p>'
+  },
+  {
+    id: 'uti',
+    title: 'Patient D · Urinary tract infection',
+    label: 'D — Dysuria + frequency',
+    history: '28-year-old female presenting with 2-day history of burning on urination, urgency, frequency, and suprapubic discomfort. No fever. No flank pain. Sexually active. No previous UTIs.',
+    results: {
+      asc: { value: 'Negative', status: 'normal',   color: '#7AB8C8' },
+      glu: { value: 'Negative', status: 'normal',   color: '#A8D5A8' },
+      bil: { value: 'Negative', status: 'normal',   color: '#F5E6D3' },
+      ket: { value: 'Negative', status: 'normal',   color: '#F0DBC0' },
+      sg:  { value: '1.018',    status: 'normal',   color: '#7FA88A' },
+      blo: { value: 'Trace',    status: 'trace',    color: '#A8B870' },
+      ph:  { value: '7.5',      status: 'abnormal', color: '#5A7A8A' },
+      pro: { value: 'Trace',    status: 'trace',    color: '#C8C45A' },
+      uro: { value: '0.2 mg/dL',status: 'normal',   color: '#F5C7A8' },
+      nit: { value: 'Positive', status: 'abnormal', color: '#C8506A' },
+      leu: { value: '3+ (large)', status: 'abnormal', color: '#7A4A8A' }
+    },
+    diagnosis: 'Acute uncomplicated urinary tract infection',
+    interpretation: '<p>The combination of <strong>positive nitrite + positive leukocyte esterase</strong> in a symptomatic patient has very high specificity for bacterial UTI. Nitrite confirms the presence of Gram-negative bacteria (most commonly <em>E. coli</em>) that reduce dietary nitrate to nitrite. Leukocyte esterase reflects pyuria — neutrophils recruited to fight the infection.</p><p>The alkaline pH (7.5) is consistent with urease-producing organisms or simply with urine that has been retained in the bladder. Trace blood and protein are common in UTI due to inflammation of the urothelium.</p><p><strong>Clinical correlation:</strong> A mid-stream urine specimen should be sent for culture and sensitivity to confirm the organism and guide antibiotic choice. Recurrent UTIs in a patient should prompt consideration of underlying diabetes mellitus (glucose-rich urine is a substrate for bacterial growth).</p>'
+  },
+  {
+    id: 'dka',
+    title: 'Patient E · Diabetic ketoacidosis',
+    label: 'E — Vomiting + drowsy',
+    history: '17-year-old known type 1 diabetic, brought to A&E confused, breathing deeply (Kussmaul respiration), with a fruity smell on the breath. Has been vomiting and unable to take insulin for 24 hours. Capillary glucose &quot;HI&quot; on glucometer. Plasma bicarbonate 8 mmol/L, pH 7.10.',
+    results: {
+      asc: { value: 'Negative', status: 'normal',   color: '#7AB8C8' },
+      glu: { value: '4+ (≥1000 mg/dL)', status: 'abnormal', color: '#5D3A1F' },
+      bil: { value: 'Negative', status: 'normal',   color: '#F5E6D3' },
+      ket: { value: '4+ (large)', status: 'abnormal', color: '#6B2438' },
+      sg:  { value: '1.030',    status: 'abnormal', color: '#5A8970' },
+      blo: { value: 'Negative', status: 'normal',   color: '#E8DC9B' },
+      ph:  { value: '5.0',      status: 'abnormal', color: '#E08020' },
+      pro: { value: '1+',       status: 'abnormal', color: '#A8C840' },
+      uro: { value: '0.2 mg/dL',status: 'normal',   color: '#F5C7A8' },
+      nit: { value: 'Negative', status: 'normal',   color: '#F8E5E5' },
+      leu: { value: 'Negative', status: 'normal',   color: '#F5DCC8' }
+    },
+    diagnosis: 'Diabetic ketoacidosis (DKA)',
+    interpretation: '<p>This is a <strong>medical emergency</strong>. The triad of heavy glucosuria + heavy ketonuria + acidic urine pH in a known type 1 diabetic is diagnostic of <strong>diabetic ketoacidosis (DKA)</strong>.</p><p>In the absence of insulin, hepatic gluconeogenesis runs unchecked and adipose tissue lipolysis releases free fatty acids that the liver converts to ketone bodies (acetoacetate, β-hydroxybutyrate, acetone). The accumulation of these acids overwhelms the body&apos;s buffering capacity, producing a metabolic acidosis. The kidneys excrete H⁺ aggressively (urine pH 5.0) in compensation.</p><p><strong>Endocrine link:</strong> The counter-regulatory hormones — <em>glucagon, cortisol, growth hormone, and adrenaline</em> — are all elevated, amplifying hyperglycaemia and ketogenesis. This is exactly the kind of integrated endocrine response covered in your endocrine module: notice how multiple hormones from multiple glands act in concert.</p><p><strong>Caveat:</strong> The ketone pad detects acetoacetate but <em>not</em> β-hydroxybutyrate, which is the predominant ketone in severe DKA. Falsely low ketone readings can occur — bedside blood ketone testing is more reliable.</p>'
+  }
+];
+
+const caseSelector = document.getElementById('caseSelector');
+cases.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'case-btn';
+  b.textContent = c.label;
+  b.dataset.id = c.id;
+  b.addEventListener('click', () => selectCase(c.id));
+  caseSelector.appendChild(b);
+});
+
+let currentCase = null;
+
+function selectCase(id) {
+  currentCase = cases.find(c => c.id === id);
+  document.querySelectorAll('.case-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.id === id);
+  });
+  document.getElementById('caseInfo').innerHTML = `
+    <div class="case-title">${currentCase.title}</div>
+    <div class="case-history">${currentCase.history}</div>
+  `;
+  padOrder.forEach(p => {
+    document.getElementById(`pad-${p.key}`).style.background = p.baseColor;
+  });
+  document.getElementById('resultsBody').innerHTML =
+    '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">Click &quot;Dip strip in urine&quot; to begin</td></tr>';
+  document.getElementById('interpretation').classList.remove('visible');
+  document.getElementById('dipBtn').disabled = false;
+  document.getElementById('dipBtn').textContent = 'Dip strip in urine';
+  document.getElementById('dipBtn').style.display = 'inline-block';
+  document.getElementById('interpretBtn').style.display = 'none';
+}
+
+document.getElementById('dipBtn').addEventListener('click', () => {
+  if (!currentCase) return;
+  const dipBtn = document.getElementById('dipBtn');
+  dipBtn.disabled = true;
+  dipBtn.textContent = 'Reading pads...';
+
+  const readTimes = {
+    asc: 300, glu: 350, bil: 400, ket: 500,
+    sg: 600, blo: 750, ph: 800, pro: 850,
+    uro: 900, nit: 950, leu: 1100
+  };
+
+  padOrder.forEach(p => {
+    setTimeout(() => {
+      const r = currentCase.results[p.key];
+      document.getElementById(`pad-${p.key}`).style.background = r.color;
+    }, readTimes[p.key]);
+  });
+
+  setTimeout(() => {
+    populateResults();
+    dipBtn.style.display = 'none';
+    document.getElementById('interpretBtn').style.display = 'inline-block';
+  }, 1300);
+});
+
+function populateResults() {
+  const ranges = {
+    asc: 'Negative', glu: 'Negative', bil: 'Negative', ket: 'Negative',
+    sg: '1.003–1.035', blo: 'Negative', ph: '4.5–8.0', pro: 'Negative',
+    uro: '0.2–1.0 mg/dL', nit: 'Negative', leu: 'Negative'
+  };
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+  padOrder.forEach(p => {
+    const r = currentCase.results[p.key];
+    const badgeClass = r.status === 'normal' ? 'normal' : (r.status === 'trace' ? 'trace' : 'abnormal');
+    const badgeText = r.status === 'normal' ? 'Normal' : (r.status === 'trace' ? 'Trace' : 'Abnormal');
+    body.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td>${p.full}</td>
+        <td><strong>${r.value}</strong></td>
+        <td>${ranges[p.key]}</td>
+        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+      </tr>
+    `);
+  });
+}
+
+document.getElementById('interpretBtn').addEventListener('click', () => {
+  document.getElementById('diagnosis').textContent = currentCase.diagnosis;
+  document.getElementById('interpretBody').innerHTML = currentCase.interpretation;
+  document.getElementById('interpretation').classList.add('visible');
+  document.getElementById('interpretBtn').style.display = 'none';
+});
+
+const quizQuestions = [
+  {
+    q: 'A patient produces 8 litres of dilute urine per day with a specific gravity of 1.002 and no glucosuria. The most likely cause is:',
+    options: ['Diabetes mellitus type 2', 'Diabetes insipidus', 'Primary hyperaldosteronism', 'Acute glomerulonephritis'],
+    correct: 1,
+    explain: 'Polyuria with very low specific gravity and absent glucose points to <strong>diabetes insipidus</strong> — either central (reduced ADH from posterior pituitary) or nephrogenic (renal insensitivity to ADH). In diabetes mellitus you would also expect polyuria, but with heavy glucosuria and a high SG.'
+  },
+  {
+    q: 'The reagent pad for glucose detects glucose specifically because it contains:',
+    options: ['A diazonium salt that couples with glucose', 'Sodium nitroprusside in alkaline buffer', 'Glucose oxidase coupled with peroxidase', 'A polyelectrolyte and bromothymol blue indicator'],
+    correct: 2,
+    explain: 'The glucose pad uses a <strong>glucose oxidase / peroxidase</strong> sequential enzyme reaction. Glucose oxidase converts glucose to gluconic acid and hydrogen peroxide; peroxidase then uses the H₂O₂ to oxidise a chromogen, producing the visible colour change. This is highly specific to glucose and will not react with other reducing sugars.'
+  },
+  {
+    q: 'Heavy ketonuria together with heavy glucosuria in a known type 1 diabetic indicates:',
+    options: ['Hypoglycaemia from insulin overdose', 'Diabetic ketoacidosis', 'Hyperosmolar hyperglycaemic state without ketosis', 'Renal tubular acidosis'],
+    correct: 1,
+    explain: '<strong>Diabetic ketoacidosis (DKA)</strong>. Insulin deficiency drives lipolysis and hepatic ketogenesis (acetoacetate, β-hydroxybutyrate). Combined with hyperglycaemia exceeding the renal threshold, both glucose and ketones spill into the urine. The counter-regulatory hormones (glucagon, cortisol, GH, adrenaline) amplify the metabolic decompensation.'
+  },
+  {
+    q: 'A young woman with dysuria, urgency and frequency has a dipstick showing positive nitrite and 3+ leukocytes. The most likely organism is:',
+    options: ['Staphylococcus aureus', 'Candida albicans', 'A Gram-negative organism such as E. coli', 'Streptococcus pneumoniae'],
+    correct: 2,
+    explain: 'A positive nitrite test indicates the presence of <strong>Gram-negative bacteria</strong> that possess nitrate reductase, which converts dietary nitrate to nitrite. <em>E. coli</em> is by far the most common cause of uncomplicated UTI. Gram-positive organisms generally do not produce nitrate reductase, so the nitrite test would be negative even if they were causing infection.'
+  },
+  {
+    q: 'A patient eating large doses of vitamin C may show false-negative results for which of the following dipstick parameters?',
+    options: ['pH and specific gravity', 'Glucose, blood, bilirubin, and nitrite', 'Leukocytes and protein', 'Urobilinogen and ketones'],
+    correct: 1,
+    explain: 'Ascorbic acid is a strong reducing agent and interferes with reactions that depend on oxidation: <strong>glucose, blood, bilirubin, and nitrite</strong>. This is exactly why modern strips include an ascorbic acid pad — so that the reader is alerted to possible false negatives in the other pads.'
+  },
+  {
+    q: 'Which hormone, when deficient, would cause the urinalysis findings shown for Patient C in the simulator (high volume, very low specific gravity, no glucosuria)?',
+    options: ['Insulin', 'Aldosterone', 'Antidiuretic hormone (ADH)', 'Parathyroid hormone (PTH)'],
+    correct: 2,
+    explain: 'Hyposecretion of <strong>ADH (vasopressin)</strong> from the posterior pituitary causes diabetes insipidus. Without ADH, aquaporin-2 channels are not inserted into the collecting duct apical membrane, so water cannot be reabsorbed; the result is large volumes of dilute urine and rising plasma osmolality.'
+  },
+  {
+    q: 'The protein pad on a urinalysis strip detects albumin preferentially because:',
+    options: ['Albumin contains the highest concentration of nitrogen atoms', 'Proteins shift the colour of the indicator dye at constant pH (the &quot;protein error of indicators&quot;)', 'Albumin reacts with the diazonium salt to form an azo dye', 'Albumin activates the peroxidase enzyme on the pad'],
+    correct: 1,
+    explain: 'The protein pad uses the <strong>&quot;protein error of indicators&quot;</strong> phenomenon. At a constant pH (maintained by buffer), proteins — especially albumin — bind to the indicator dye and shift its colour from yellow to green to blue with increasing protein concentration. The pad is much more sensitive to albumin than to globulins, mucoproteins, or Bence-Jones protein.'
+  },
+  {
+    q: 'A 60-year-old woman with recurrent renal stones has a dipstick showing trace blood. Her serum calcium is elevated. Which endocrine disorder is most likely linked?',
+    options: ['Hypothyroidism', 'Primary hyperparathyroidism', 'Cushing&apos;s syndrome', 'Acromegaly'],
+    correct: 1,
+    explain: '<strong>Primary hyperparathyroidism</strong> — excess PTH raises serum calcium by mobilising bone calcium and increasing intestinal absorption (via calcitriol). The resulting hypercalciuria predisposes to calcium-containing renal stones, which can cause haematuria. This question shows how a single trace finding on dipstick can prompt investigation into an unsuspected endocrine cause.'
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+
+function renderQuestion() {
+  const container = document.getElementById('quizContainer');
+  const progress = document.getElementById('quizProgress');
+
+  if (currentQ >= quizQuestions.length) {
+    progress.style.display = 'none';
+    const pct = Math.round((score / quizQuestions.length) * 100);
+    let message = '';
+    if (pct >= 80) message = 'Excellent — you have a strong grasp of urinalysis chemistry and its endocrine and renal links.';
+    else if (pct >= 60) message = 'Good effort. Revisit the integration table and the cases you found difficult.';
+    else message = 'You should review the principles, parameters, and integration sections before the lab session.';
+    container.innerHTML = `
+      <div class="quiz-final">
+        <h3>Quiz complete</h3>
+        <div class="score">${score} / ${quizQuestions.length}</div>
+        <p style="font-size:18px; color:var(--muted); margin-bottom:20px;">${pct}%</p>
+        <p>${message}</p>
+        <button class="reveal-btn" onclick="restartQuiz()">Restart quiz</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = quizQuestions[currentQ];
+  progress.textContent = `Question ${currentQ + 1} of ${quizQuestions.length}`;
+  container.innerHTML = `
+    <div class="quiz-question">
+      <div class="q-num">Question ${currentQ + 1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="qOptions">
+        ${q.options.map((opt, i) => `<button class="option" data-i="${i}">${String.fromCharCode(65+i)}. ${opt}</button>`).join('')}
+      </div>
+      <div class="feedback" id="qFeedback"></div>
+    </div>
+  `;
+  document.querySelectorAll('#qOptions .option').forEach(btn => {
+    btn.addEventListener('click', () => answerQuestion(parseInt(btn.dataset.i)));
+  });
+}
+
+function answerQuestion(i) {
+  const q = quizQuestions[currentQ];
+  const opts = document.querySelectorAll('#qOptions .option');
+  opts.forEach((o, idx) => {
+    o.disabled = true;
+    if (idx === q.correct) o.classList.add('correct');
+    else if (idx === i) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('qFeedback');
+  if (i === q.correct) {
+    score++;
+    fb.className = 'feedback show right';
+    fb.innerHTML = `<strong>Correct.</strong> ${q.explain}`;
+  } else {
+    fb.className = 'feedback show wrong-fb';
+    fb.innerHTML = `<strong>Not quite.</strong> ${q.explain}`;
+  }
+  fb.insertAdjacentHTML('beforeend', '<br><br><button class="next-btn" onclick="nextQuestion()">Next question →</button>');
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  score = 0;
+  document.getElementById('quizProgress').style.display = 'block';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
